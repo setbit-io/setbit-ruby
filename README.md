@@ -170,13 +170,15 @@ end
 
 ---
 
-### `track(event_name, flag_name: nil, metadata: {})`
+### `track(event_name, user_id:, flag_name: nil, variant: nil, metadata: {})`
 
 Track a conversion event.
 
 **Parameters:**
 - `event_name` (String): Name of the event (e.g., `"purchase"`, `"signup"`)
+- `user_id` (String, **required**): User identifier (required for analytics and billing)
 - `flag_name` (String, optional): Flag to associate with this conversion
+- `variant` (String, optional): Variant the user was assigned to (for A/B test attribution)
 - `metadata` (Hash, optional): Additional event data
 
 **Returns:** `void`
@@ -185,22 +187,24 @@ Track a conversion event.
 
 **Example:**
 ```ruby
-# Track basic conversion
-client.track("signup")
+user_id = current_user.id
 
-# Track with flag association
-client.track("purchase", flag_name: "checkout-experiment")
-
-# Track with metadata
+# Track conversion with variant attribution (recommended for A/B tests)
+variant = client.variant("pricing-test", user_id: user_id)
+# ... later when user converts ...
 client.track(
   "purchase",
+  user_id: user_id,
   flag_name: "pricing-test",
-  metadata: {
-    amount: 99.99,
-    currency: "USD",
-    product_id: "prod_123"
-  }
+  variant: variant,
+  metadata: { amount: 99.99, currency: "USD" }
 )
+
+# Track basic conversion
+client.track("signup", user_id: user_id)
+
+# Track with flag association only
+client.track("purchase", user_id: user_id, flag_name: "checkout-experiment")
 ```
 
 ---
@@ -287,8 +291,8 @@ else
   render_hero(size: "medium", style: "image")
 end
 
-# Track conversion for this experiment
-client.track("signup", user_id: current_user.id, flag_name: "homepage-hero")
+# Track conversion for this experiment (pass variant for proper attribution)
+client.track("signup", user_id: current_user.id, flag_name: "homepage-hero", variant: variant)
 ```
 
 ### Conversion Tracking

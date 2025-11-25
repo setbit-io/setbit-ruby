@@ -145,11 +145,17 @@ module SetBit
     # @param event_name [String] Name of the event (e.g., "purchase", "signup")
     # @param user_id [String] User identifier (required)
     # @param flag_name [String, nil] Optional flag name to associate with event
+    # @param variant [String, nil] Optional variant the user was assigned to (for A/B test attribution)
     # @param metadata [Hash] Optional metadata hash
     # @return [void]
     #
     # @note Fails silently if tracking request fails (logs error but doesn't raise)
-    def track(event_name, user_id:, flag_name: nil, metadata: {})
+    #
+    # @example Track conversion with variant attribution
+    #   variant = client.variant("pricing-test", user_id: user_id)
+    #   # ... later when user converts ...
+    #   client.track("purchase", user_id: user_id, flag_name: "pricing-test", variant: variant)
+    def track(event_name, user_id:, flag_name: nil, variant: nil, metadata: {})
       url = URI("#{@base_url}/v1/track")
 
       payload = {
@@ -159,6 +165,7 @@ module SetBit
       }
 
       payload[:flagName] = flag_name if flag_name
+      payload[:variant] = variant if variant
       payload[:metadata] = metadata if metadata && !metadata.empty?
 
       http = Net::HTTP.new(url.host, url.port)
